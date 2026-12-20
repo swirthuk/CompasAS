@@ -1,23 +1,16 @@
 package com.example.compass;
 
-import android.annotation.SuppressLint;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.Bundle;
-import android.util.DisplayMetrics;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDialog;
 import androidx.constraintlayout.widget.Group;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -51,7 +44,11 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
 
     private CompassView compassView;
     private Group compassGroup;
+    private View screenView;
     private View emptyStateView;
+    private View calibrationOverlay;
+    private View calibrationCard;
+    private OnBackPressedCallback calibrationBackCallback;
     private TextView degreesTextView;
     private TextView directionTextView;
     private TextView accuracyTextView;
@@ -70,11 +67,15 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        applySystemBarInsets(findViewById(R.id.root));
+        // Поля системных панелей добавляем только основному экрану, чтобы затемнение модального слоя было на весь экран.
+        applySystemBarInsets(findViewById(R.id.screen));
 
         compassView = findViewById(R.id.compass);
         compassGroup = findViewById(R.id.compassGroup);
+        screenView = findViewById(R.id.screen);
         emptyStateView = findViewById(R.id.emptyState);
+        calibrationOverlay = findViewById(R.id.calibrationOverlay);
+        calibrationCard = findViewById(R.id.calibrationCard);
         degreesTextView = findViewById(R.id.tvDegrees);
         directionTextView = findViewById(R.id.tvDirection);
         accuracyTextView = findViewById(R.id.tvAccuracy);
@@ -83,6 +84,16 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
 
         findViewById(R.id.btnCalibrate).setOnClickListener(v -> showCalibrationDialog());
         findViewById(R.id.btnRetry).setOnClickListener(v -> startSensors());
+        findViewById(R.id.btnDialogDone).setOnClickListener(v -> hideCalibrationDialog());
+        calibrationOverlay.setOnClickListener(v -> hideCalibrationDialog());
+
+        calibrationBackCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                hideCalibrationDialog();
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, calibrationBackCallback);
 
         sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
         findSensors();
@@ -96,8 +107,8 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     }
 
     /** Экран рисуется под системными панелями, поэтому добавляем их отступы как поля. */
-    private void applySystemBarInsets(View root) {
-        ViewCompat.setOnApplyWindowInsetsListener(root, (view, windowInsets) -> {
+    private void applySystemBarInsets(View screen) {
+        ViewCompat.setOnApplyWindowInsetsListener(screen, (view, windowInsets) -> {
             Insets insets = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             view.setPadding(insets.left, insets.top, insets.right, insets.bottom);
@@ -274,25 +285,19 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         }
     }
 
-    /** Открывает диалог с инструкцией по калибровке. */
-    @SuppressLint("InflateParams") // корневому макету диалога не нужен родитель: ширину задаёт окно
+    /** Показывает модальный слой с инструкцией по калибровке. */
     private void showCalibrationDialog() {
-        View content = LayoutInflater.from(this).inflate(R.layout.dialog_calibration, null);
+        screenView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        calibrationOverlay.setVisibility(View.VISIBLE);
+        calibrationCard.requestFocus();
+        calibrationBackCallback.setEnabled(true);
+    }
 
-        AppCompatDialog dialog = new AppCompatDialog(this, R.style.Theme_Compass_Dialog);
-        dialog.setContentView(content);
-        content.findViewById(R.id.btnDialogDone).setOnClickListener(v -> dialog.dismiss());
-        dialog.show();
-
-        Window window = dialog.getWindow();
-        if (window != null) {
-            DisplayMetrics metrics = getResources().getDisplayMetrics();
-            // Карточка занимает ширину экрана минус поля 24dp, но не шире 400dp.
-            int sideMargin = Math.round(24f * metrics.density);
-            int maxCardWidth = Math.round(400f * metrics.density);
-            int dialogWidth = Math.min(metrics.widthPixels - 2 * sideMargin, maxCardWidth);
-            window.setLayout(Math.max(dialogWidth, 0), ViewGroup.LayoutParams.WRAP_CONTENT);
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        }
+    /** Закрывает модальный слой и возвращает фокус на кнопку «Калибровать». */
+    private void hideCalibrationDialog() {
+        calibrationOverlay.setVisibility(View.GONE);
+        screenView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        calibrationBackCallback.setEnabled(false);
+        findViewById(R.id.btnCalibrate).requestFocus();
     }
 }
