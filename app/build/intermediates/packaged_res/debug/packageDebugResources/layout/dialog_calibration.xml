@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Карточка диалога калибровки: белая, радиус 12dp, без тени. Поля от краёв экрана задаёт окно диалога. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        style="@style/Text.Compass.Body.Medium"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/calibration_title" />
+
+    <TextView
+        style="@style/Text.Compass.Body.Muted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/calibration_message" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnDialogDone"
+        style="@style/Widget.Compass.Button.Primary"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="24dp"
+        android:text="@string/action_done" />
+
+</LinearLayout>

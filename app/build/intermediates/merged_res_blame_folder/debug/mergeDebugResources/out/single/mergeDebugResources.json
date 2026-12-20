@@ -1,0 +1,34 @@
+[
+    {
+        "merged": "com.example.compass.app-debug-26:/mipmap-anydpi_ic_launcher.xml.flat",
+        "source": "com.example.compass.app-main-28:/mipmap-anydpi/ic_launcher.xml"
+    },
+    {
+        "merged": "com.example.compass.app-debug-26:/layout_dialog_calibration.xml.flat",
+        "source": "com.example.compass.app-main-28:/layout/dialog_calibration.xml"
+    },
+    {
+        "merged": "com.example.compass.app-debug-26:/drawable_bg_button_primary.xml.flat",
+        "source": "com.example.compass.app-main-28:/drawable/bg_button_primary.xml"
+    },
+    {
+        "merged": "com.example.compass.app-debug-26:/drawable_ic_launcher_monochrome.xml.flat",
+        "source": "com.example.compass.app-main-28:/drawable/ic_launcher_monochrome.xml"
+    },
+    {
+        "merged": "com.example.compass.app-debug-26:/drawable_bg_dialog.xml.flat",
+        "source": "com.example.compass.app-main-28:/drawable/bg_dialog.xml"
+    },
+    {
+        "merged": "com.example.compass.app-debug-26:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.example.compass.app-main-28:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.example.compass.app-debug-26:/mipmap-anydpi_ic_launcher_round.xml.flat",
+        "source": "com.example.compass.app-main-28:/mipmap-anydpi/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.example.compass.app-debug-26:/layout_activity_main.xml.flat",
+        "source": "com.example.compass.app-main-28:/layout/activity_main.xml"
+    }
+]

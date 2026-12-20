@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Компас</string>
+    <string name="screen_label">КОМПАС</string>
+
+    <!-- Показания -->
+    <string name="degrees_placeholder">—°</string>
+    <string name="degrees_format">%1$d°</string>
+    <string name="direction_loading">Определяю направление…</string>
+
+    <!-- Точность -->
+    <string name="accuracy_checking">Точность: проверяю…</string>
+    <string name="accuracy_high">Точность: высокая</string>
+    <string name="accuracy_medium">Точность: средняя</string>
+    <string name="accuracy_low">Точность низкая. Нажмите «Калибровать».</string>
+    <string name="accuracy_unreliable">Точность ненадёжная. Нажмите «Калибровать».</string>
+
+    <!-- Кнопки -->
+    <string name="action_calibrate">Калибровать</string>
+    <string name="action_retry">Проверить снова</string>
+    <string name="action_done">Готово</string>
+
+    <!-- Пустое состояние: датчика нет -->
+    <string name="empty_title">Нет датчика</string>
+    <string name="empty_message">В устройстве нет магнитометра. Компас работает только на телефонах с датчиком магнитного поля.</string>
+
+    <!-- Калибровка -->
+    <string name="calibration_title">Калибровка компаса</string>
+    <string name="calibration_message">Проведите телефоном в воздухе несколько раз восьмёркой. Держите его подальше от металла и магнитов — через 10–15 секунд точность вырастет.</string>
+
+    <!-- Доступность -->
+    <string name="compass_description_empty">Шкала компаса</string>
+    <string name="compass_description">Компас: %1$d градусов, %2$s</string>
+
+    <!-- Точки на шкале: север, восток, юг, запад -->
+    <string-array name="cardinal_points">
+        <item>С</item>
+        <item>В</item>
+        <item>Ю</item>
+        <item>З</item>
+    </string-array>
+
+    <!-- Названия направлений (шаг 45°, по часовой стрелке от севера) -->
+    <string-array name="directions_full">
+        <item>Север</item>
+        <item>Северо-восток</item>
+        <item>Восток</item>
+        <item>Юго-восток</item>
+        <item>Юг</item>
+        <item>Юго-запад</item>
+        <item>Запад</item>
+        <item>Северо-запад</item>
+    </string-array>
+</resources>

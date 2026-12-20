@@ -1,0 +1,28 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.example.compass.app-mergeDebugResources-24:/values-v27/values-v27.xml",
+            "map": [
+                {
+                    "source": "D:\\TheSeventh\\app\\src\\main\\res\\values-v27\\themes.xml",
+                    "from": {
+                        "startLines": "3",
+                        "startColumns": "4",
+                        "startOffsets": "123",
+                        "endLines": "5",
+                        "endColumns": "12",
+                        "endOffsets": "258"
+                    },
+                    "to": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "4",
+                        "endColumns": "12",
+                        "endOffsets": "190"
+                    }
+                }
+            ]
+        }
+    ]
+}

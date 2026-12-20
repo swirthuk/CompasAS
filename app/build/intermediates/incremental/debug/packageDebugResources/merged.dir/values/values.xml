@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="cardinal_points">
+        <item>С</item>
+        <item>В</item>
+        <item>Ю</item>
+        <item>З</item>
+    </string-array>
+    <string-array name="directions_full">
+        <item>Север</item>
+        <item>Северо-восток</item>
+        <item>Восток</item>
+        <item>Юго-восток</item>
+        <item>Юг</item>
+        <item>Юго-запад</item>
+        <item>Запад</item>
+        <item>Северо-запад</item>
+    </string-array>
+    <color name="accent">#C8372D</color>
+    <color name="gray">#6B6B6B</color>
+    <color name="ink">#111111</color>
+    <color name="ripple">#33000000</color>
+    <color name="white">#FFFFFF</color>
+    <string name="accuracy_checking">Точность: проверяю…</string>
+    <string name="accuracy_high">Точность: высокая</string>
+    <string name="accuracy_low">Точность низкая. Нажмите «Калибровать».</string>
+    <string name="accuracy_medium">Точность: средняя</string>
+    <string name="accuracy_unreliable">Точность ненадёжная. Нажмите «Калибровать».</string>
+    <string name="action_calibrate">Калибровать</string>
+    <string name="action_done">Готово</string>
+    <string name="action_retry">Проверить снова</string>
+    <string name="app_name">Компас</string>
+    <string name="calibration_message">Проведите телефоном в воздухе несколько раз восьмёркой. Держите его подальше от металла и магнитов — через 10–15 секунд точность вырастет.</string>
+    <string name="calibration_title">Калибровка компаса</string>
+    <string name="compass_description">Компас: %1$d градусов, %2$s</string>
+    <string name="compass_description_empty">Шкала компаса</string>
+    <string name="degrees_format">%1$d°</string>
+    <string name="degrees_placeholder">—°</string>
+    <string name="direction_loading">Определяю направление…</string>
+    <string name="empty_message">В устройстве нет магнитометра. Компас работает только на телефонах с датчиком магнитного поля.</string>
+    <string name="empty_title">Нет датчика</string>
+    <string name="screen_label">КОМПАС</string>
+    <style name="Text.Compass.Body" parent="">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="Text.Compass.Body.Medium" parent="">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="Text.Compass.Body.Muted" parent="">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/gray</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:lineSpacingExtra">4dp</item>
+    </style>
+    <style name="Text.Compass.Caption" parent="">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/gray</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="Text.Compass.Caption.Label" parent="">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/gray</item>
+        <item name="android:letterSpacing">0.12</item>
+    </style>
+    <style name="Text.Compass.Heading" parent="">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">40sp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="Theme.Compass" parent="Theme.Compass.Base"/>
+    <style name="Theme.Compass.Base" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorPrimaryDark">@color/white</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="colorControlHighlight">@color/ripple</item>
+        <item name="android:colorBackground">@color/white</item>
+        <item name="android:windowBackground">@color/white</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/gray</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Theme.Compass.Dialog" parent="Theme.AppCompat.Light.Dialog">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.32</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/gray</item>
+    </style>
+    <style name="Widget.Compass.Button.Primary" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+</resources>

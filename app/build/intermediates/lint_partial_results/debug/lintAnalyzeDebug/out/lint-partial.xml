@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 9.4.1" type="partial_results">
+    <map id="UnsafeIntentLaunch">
+            <map id="unprotected">
+                <entry
+                    name="com.example.compass.MainActivity"
+                    boolean="true"/>
+            </map>
+    </map>
+    <map id="UnusedResources">
+        <entry
+            name="model"
+            string="array[cardinal_points(U),directions_full(U)],color[ripple(U),accent(U),white(U),ink(U),gray(U)],drawable[bg_button_primary(U),bg_dialog(U),ic_launcher_foreground(U),ic_launcher_monochrome(U)],id[root(U),tvLabel(U),compass(U),bottomBlock(U),tvDegrees(U),tvDirection(U),tvAccuracy(U),btnCalibrate(U),emptyState(U),btnRetry(U),compassGroup(U),btnDialogDone(U)],layout[activity_main(U),dialog_calibration(U)],mipmap[ic_launcher(U),ic_launcher_round(U)],string[app_name(U),screen_label(U),compass_description_empty(U),degrees_placeholder(U),direction_loading(U),accuracy_checking(U),action_calibrate(U),empty_title(U),empty_message(U),action_retry(U),calibration_title(U),calibration_message(U),action_done(U),degrees_format(U),accuracy_high(U),accuracy_medium(U),accuracy_low(U),accuracy_unreliable(U),compass_description(U)],style[Theme_Compass(U),Text_Compass_Caption_Label(U),Text_Compass_Heading(U),Text_Compass_Body(U),Text_Compass_Caption(U),Widget_Compass_Button_Primary(U),Text_Compass_Body_Muted(U),Text_Compass_Body_Medium(U),Widget_AppCompat_Button(R),Theme_Compass_Base(U),Theme_AppCompat_Light_NoActionBar(R),Theme_Compass_Dialog(U),Theme_AppCompat_Light_Dialog(R)];7^2^3,8^4,17^1c^2f^1d^e^c^1e^30^1f^31^20^32^21^33^22^23^34^24,18^8^25^35^26^34^27^33,19^4^9^a,1a^4^9^a,2e^37,2f^6,30^5,31^5,32^6,33^36^7^4,34^6,35^5,37^38^3^4^2^5^6,39^3a^3^5^6;;;"/>
+    </map>
+
+</incidents>
