@@ -12,21 +12,12 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-/**
- * Шкала компаса.
- *
- * Стрелка всегда смотрит вверх (на верх телефона), а шкала с делениями и сторонами света
- * поворачивается навстречу движению: если повернуться на восток, север уедет влево.
- * Буквы на шкале остаются прямыми, поэтому их удобно читать.
- */
 public class CompassView extends View {
-
-    /** 24 деления по 15°, каждое третье (45°) — длинное. */
     private static final int TICK_COUNT = 24;
     private static final float TICK_STEP_DEGREES = 360f / TICK_COUNT;
 
-    /** Буквы сторон света используют размер «тело» (16sp), чтобы на экране осталось 3 размера текста. */
-    private static final float LETTERS_TEXT_SIZE_SP = 16f;
+
+     private static final float LETTERS_TEXT_SIZE_SP = 16f;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path needlePath = new Path();
@@ -40,7 +31,6 @@ public class CompassView extends View {
     private final String[] cardinalLabels;
     private final Typeface lettersTypeface;
 
-    /** Направление верхнего края телефона в градусах: 0° — север, 90° — восток. */
     private float azimuth;
 
     public CompassView(@NonNull Context context, @Nullable AttributeSet attrs) {
@@ -55,12 +45,7 @@ public class CompassView extends View {
         cardinalLabels = context.getResources().getStringArray(R.array.cardinal_points);
         lettersTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL);
     }
-
-    /**
-     * Задаёт направление, куда смотрит верх телефона.
-     *
-     * @param azimuth угол в градусах (0..360), 0° — север
-     */
+    //@param azimuth угол в градусах (0..360), 0° — север
     public void setAzimuth(float azimuth) {
         this.azimuth = ((azimuth % 360f) + 360f) % 360f;
         invalidate();
@@ -76,7 +61,6 @@ public class CompassView extends View {
 
         float width = getWidth();
         float height = getHeight();
-        // 24dp по краям: сверху остаётся место для неподвижного указателя.
         float radius = Math.min(width, height) / 2f - dp(24f);
         if (radius <= dp(48f)) {
             return;
@@ -92,7 +76,6 @@ public class CompassView extends View {
         drawTopMarker(canvas, centerX, centerY, radius);
     }
 
-    /** Внешнее кольцо шкалы. */
     private void drawRing(Canvas canvas, float cx, float cy, float radius) {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.BUTT);
@@ -101,7 +84,6 @@ public class CompassView extends View {
         canvas.drawCircle(cx, cy, radius, paint);
     }
 
-    /** Деления шкалы: каждые 15°, длинные — каждые 45°. */
     private void drawTicks(Canvas canvas, float cx, float cy, float radius) {
         paint.setStyle(Paint.Style.STROKE);
 
@@ -127,7 +109,6 @@ public class CompassView extends View {
         }
     }
 
-    /** Буквы С, В, Ю, З. Север выделен акцентным цветом. */
     private void drawCardinalLabels(Canvas canvas, float cx, float cy, float radius) {
         float labelRadius = radius - dp(40f);
         if (labelRadius <= 0f) {
@@ -155,8 +136,7 @@ public class CompassView extends View {
         }
     }
 
-    /** Стрелка: северная половина акцентная, южная — чёрная. Всегда направлена вверх. */
-    private void drawNeedle(Canvas canvas, float cx, float cy, float radius) {
+     private void drawNeedle(Canvas canvas, float cx, float cy, float radius) {
         float labelRadius = radius - dp(40f);
         float length = Math.min(radius * 0.48f, labelRadius - dp(16f));
         if (length <= 0f) {
@@ -192,8 +172,7 @@ public class CompassView extends View {
         canvas.drawCircle(cx, cy, dp(2.5f), paint);
     }
 
-    /** Неподвижный указатель сверху: показывает, куда сейчас направлен верх телефона. */
-    private void drawTopMarker(Canvas canvas, float cx, float cy, float radius) {
+   private void drawTopMarker(Canvas canvas, float cx, float cy, float radius) {
         float tipY = cy - radius - dp(4f);
         float baseY = tipY - dp(12f);
         float halfWidth = dp(6f);
