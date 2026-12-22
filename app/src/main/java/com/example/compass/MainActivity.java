@@ -1,32 +1,45 @@
 package com.example.compass;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.os.Bundle;
+import android.os.Looper;
 import android.view.View;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
-import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.constraintlayout.widget.Group;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import java.util.Locale;
 
 /**
  * Главный экран приложения «Компас».
  *
  * Берёт направление с датчика вращения (TYPE_ROTATION_VECTOR), а если его нет —
- * считает вручную по акселерометру и магнитометру. Если нет ни того, ни другого,
- * показывает пустое состояние с кнопкой «Проверить снова».
+ * считает вручную по акселерометру и магнитометру. Показывает сторону света
+ * и координаты (широту/долготу) с геолокации, если есть разрешение.
  */
 public class MainActivity extends AppCompatActivity implements SensorEventListener {
 
     /** Доля, на которую показание приближается к новому значению за одно событие (сглаживание дрожания). */
     private static final float SMOOTHING = 0.18f;
+
+    /** Как часто запрашивать обновления координат. */
+    private static final long LOCATION_UPDATE_INTERVAL_MS = 2000L;
 
     private SensorManager sensorManager;
     private Sensor rotationSensor;
@@ -43,23 +56,31 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     private boolean hasMagnetometerValue;
 
     private CompassView compassView;
-    private Group compassGroup;
-    private View screenView;
+    private View contentView;
     private View emptyStateView;
-    private View calibrationOverlay;
-    private View calibrationCard;
-    private OnBackPressedCallback calibrationBackCallback;
-    private TextView degreesTextView;
     private TextView directionTextView;
-    private TextView accuracyTextView;
+    private TextView coordinatesTextView;
 
     private String[] directionsFull;
 
     private boolean hasReading;
     private float smoothedAzimuth;
-    private int lastShownDegrees = -1;
     private int lastShownSector = -1;
-    private int lastShownAccuracy = Integer.MIN_VALUE;
+
+    private LocationManager locationManager;
+    private LocationListener locationListener;
+
+    private final ActivityResultLauncher<String[]> locationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                boolean granted =
+                        Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))
+                                || Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_COARSE_LOCATION));
+                if (granted) {
+                    startLocationUpdates();
+                } else {
+                    coordinatesTextView.setText(R.string.coordinates_no_permission);
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,36 +88,35 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        // Поля системных панелей добавляем только основному экрану, чтобы затемнение модального слоя было на весь экран.
         applySystemBarInsets(findViewById(R.id.screen));
 
         compassView = findViewById(R.id.compass);
-        compassGroup = findViewById(R.id.compassGroup);
-        screenView = findViewById(R.id.screen);
+        contentView = findViewById(R.id.content);
         emptyStateView = findViewById(R.id.emptyState);
-        calibrationOverlay = findViewById(R.id.calibrationOverlay);
-        calibrationCard = findViewById(R.id.calibrationCard);
-        degreesTextView = findViewById(R.id.tvDegrees);
         directionTextView = findViewById(R.id.tvDirection);
-        accuracyTextView = findViewById(R.id.tvAccuracy);
+        coordinatesTextView = findViewById(R.id.tvCoordinates);
 
         directionsFull = getResources().getStringArray(R.array.directions_full);
 
-        findViewById(R.id.btnCalibrate).setOnClickListener(v -> showCalibrationDialog());
         findViewById(R.id.btnRetry).setOnClickListener(v -> startSensors());
-        findViewById(R.id.btnDialogDone).setOnClickListener(v -> hideCalibrationDialog());
-        calibrationOverlay.setOnClickListener(v -> hideCalibrationDialog());
-
-        calibrationBackCallback = new OnBackPressedCallback(false) {
-            @Override
-            public void handleOnBackPressed() {
-                hideCalibrationDialog();
-            }
-        };
-        getOnBackPressedDispatcher().addCallback(this, calibrationBackCallback);
 
         sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
+        locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+        locationListener = new LocationListener() {
+            @Override
+            public void onLocationChanged(@NonNull Location location) {
+                showLocation(location);
+            }
+        };
+
         findSensors();
+
+        if (!hasLocationPermission()) {
+            locationPermissionLauncher.launch(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+            });
+        }
     }
 
     /** Запрашивает датчики заново — это же делает кнопка «Проверить снова» в пустом состоянии. */
@@ -120,12 +140,18 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     protected void onResume() {
         super.onResume();
         startSensors();
+        if (hasLocationPermission()) {
+            startLocationUpdates();
+        }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         sensorManager.unregisterListener(this);
+        if (locationManager != null) {
+            locationManager.removeUpdates(locationListener);
+        }
     }
 
     /** Подключает датчики и выбирает, что показать: компас или пустое состояние. */
@@ -135,9 +161,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         hasReading = false;
         hasAccelerometerValue = false;
         hasMagnetometerValue = false;
-        lastShownDegrees = -1;
         lastShownSector = -1;
-        lastShownAccuracy = Integer.MIN_VALUE;
 
         if (rotationSensor != null) {
             // Основной путь: готовый вектор ориентации.
@@ -154,26 +178,19 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         }
 
         showCompass();
-        showLoadingState();
+        compassView.setAzimuth(0f);
+        directionTextView.setText(R.string.direction_placeholder);
     }
 
     private void showEmptyState() {
-        compassGroup.setVisibility(View.GONE);
+        contentView.setVisibility(View.GONE);
         emptyStateView.setVisibility(View.VISIBLE);
         compassView.setContentDescription(getString(R.string.compass_description_empty));
     }
 
     private void showCompass() {
         emptyStateView.setVisibility(View.GONE);
-        compassGroup.setVisibility(View.VISIBLE);
-    }
-
-    private void showLoadingState() {
-        compassView.setAzimuth(0f);
-        compassView.setContentDescription(getString(R.string.compass_description_empty));
-        degreesTextView.setText(R.string.degrees_placeholder);
-        directionTextView.setText(R.string.direction_loading);
-        accuracyTextView.setText(R.string.accuracy_checking);
+        contentView.setVisibility(View.VISIBLE);
     }
 
     @Override
@@ -208,21 +225,12 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
             azimuth = azimuthFromRotationMatrix();
         }
 
-        updateCompass(azimuth, event.accuracy);
+        updateCompass(azimuth);
     }
 
     @Override
     public void onAccuracyChanged(Sensor sensor, int accuracy) {
-        if (sensor == null) {
-            return;
-        }
-        int type = sensor.getType();
-        boolean relevant = useRotationVector
-                ? type == Sensor.TYPE_ROTATION_VECTOR
-                : type == Sensor.TYPE_MAGNETIC_FIELD;
-        if (relevant) {
-            showAccuracy(accuracy);
-        }
+        // Точность датчика на экране не показываем.
     }
 
     /** Переводит матрицу поворота в азимут: 0° — север, 90° — восток. */
@@ -235,7 +243,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         return azimuth;
     }
 
-    private void updateCompass(float azimuth, int accuracy) {
+    private void updateCompass(float azimuth) {
         azimuth = ((azimuth % 360f) + 360f) % 360f;
 
         if (!hasReading) {
@@ -247,57 +255,73 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
             smoothedAzimuth = (smoothedAzimuth + delta * SMOOTHING + 360f) % 360f;
         }
 
+        compassView.setAzimuth(smoothedAzimuth);
+
         int degrees = Math.round(smoothedAzimuth) % 360;
         int sector = (int) Math.floor((degrees + 22.5f) / 45f) % 8;
 
-        compassView.setAzimuth(smoothedAzimuth);
-
-        if (degrees != lastShownDegrees || sector != lastShownSector) {
-            lastShownDegrees = degrees;
+        if (sector != lastShownSector) {
             lastShownSector = sector;
-            degreesTextView.setText(getString(R.string.degrees_format, degrees));
-            directionTextView.setText(directionsFull[sector]);
+            String direction = directionsFull[sector];
+            directionTextView.setText(direction);
             compassView.setContentDescription(
-                    getString(R.string.compass_description, degrees, directionsFull[sector]));
+                    getString(R.string.compass_description, degrees, direction));
         }
-
-        showAccuracy(accuracy);
     }
 
-    private void showAccuracy(int accuracy) {
-        if (accuracy == lastShownAccuracy) {
+    private boolean hasLocationPermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void startLocationUpdates() {
+        if (locationManager == null || !hasLocationPermission()) {
             return;
         }
-        lastShownAccuracy = accuracy;
-        accuracyTextView.setText(accuracyMessage(accuracy));
-    }
+        try {
+            Location bestLast = null;
 
-    private int accuracyMessage(int accuracy) {
-        switch (accuracy) {
-            case SensorManager.SENSOR_STATUS_ACCURACY_HIGH:
-                return R.string.accuracy_high;
-            case SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM:
-                return R.string.accuracy_medium;
-            case SensorManager.SENSOR_STATUS_ACCURACY_LOW:
-                return R.string.accuracy_low;
-            default:
-                return R.string.accuracy_unreliable;
+            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                locationManager.requestLocationUpdates(
+                        LocationManager.GPS_PROVIDER,
+                        LOCATION_UPDATE_INTERVAL_MS,
+                        0f,
+                        locationListener,
+                        Looper.getMainLooper());
+                bestLast = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+            }
+
+            if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                locationManager.requestLocationUpdates(
+                        LocationManager.NETWORK_PROVIDER,
+                        LOCATION_UPDATE_INTERVAL_MS,
+                        0f,
+                        locationListener,
+                        Looper.getMainLooper());
+                Location networkLast = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+                if (networkLast != null && (bestLast == null || networkLast.getTime() > bestLast.getTime())) {
+                    bestLast = networkLast;
+                }
+            }
+
+            if (bestLast != null) {
+                showLocation(bestLast);
+            }
+        } catch (SecurityException ignored) {
+            // Разрешение могли отозвать между проверкой и запросом.
         }
     }
 
-    /** Показывает модальный слой с инструкцией по калибровке. */
-    private void showCalibrationDialog() {
-        screenView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        calibrationOverlay.setVisibility(View.VISIBLE);
-        calibrationCard.requestFocus();
-        calibrationBackCallback.setEnabled(true);
+    private void showLocation(Location location) {
+        String latitude = formatCoordinate(location.getLatitude(), 'N', 'S');
+        String longitude = formatCoordinate(location.getLongitude(), 'E', 'W');
+        coordinatesTextView.setText(getString(R.string.coordinates_format, latitude + ", " + longitude));
     }
 
-    /** Закрывает модальный слой и возвращает фокус на кнопку «Калибровать». */
-    private void hideCalibrationDialog() {
-        calibrationOverlay.setVisibility(View.GONE);
-        screenView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-        calibrationBackCallback.setEnabled(false);
-        findViewById(R.id.btnCalibrate).requestFocus();
+    private String formatCoordinate(double value, char positive, char negative) {
+        char hemisphere = value >= 0 ? positive : negative;
+        return String.format(Locale.US, "%.4f° %c", Math.abs(value), hemisphere);
     }
 }

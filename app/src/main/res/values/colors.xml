@@ -1,14 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Палитра: один акцент + чёрный + белый + один серый. -->
     <color name="accent">#C8372D</color>
     <color name="ink">#111111</color>
     <color name="gray">#6B6B6B</color>
     <color name="white">#FFFFFF</color>
-
-    <!-- Состояние нажатия: чёрный с прозрачностью (служебный слой, не отдельный цвет). -->
-    <color name="ripple">#33000000</color>
-
-    <!-- Затемнение под модальным слоем: чёрный 32% (служебный слой, не отдельный цвет). -->
-    <color name="scrim">#52000000</color>
+    <color name="background">#E6E6E6</color>
 </resources>

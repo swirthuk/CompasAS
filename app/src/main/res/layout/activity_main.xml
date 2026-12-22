@@ -1,197 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Корень <merge>: экран и модальный слой становятся детьми content-контейнера Activity. -->
-<merge xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
 
-    <!-- Основной экран -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/screen"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-        <!-- Подпись экрана -->
-        <TextView
-            android:id="@+id/tvLabel"
-            style="@style/Text.Compass.Caption.Label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="24dp"
-            android:layout_marginTop="24dp"
-            android:text="@string/screen_label"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <!-- Шкала компаса -->
         <com.example.compass.CompassView
             android:id="@+id/compass"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_marginStart="24dp"
-            android:layout_marginTop="24dp"
-            android:layout_marginEnd="24dp"
-            android:layout_marginBottom="24dp"
-            android:contentDescription="@string/compass_description_empty"
-            app:layout_constraintBottom_toTopOf="@id/bottomBlock"
-            app:layout_constraintDimensionRatio="1:1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHeight_max="360dp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvLabel"
-            app:layout_constraintVertical_bias="0.5"
-            app:layout_constraintWidth_max="360dp" />
+            android:layout_width="280dp"
+            android:layout_height="280dp"
+            android:contentDescription="@string/compass_description_empty" />
 
-        <!-- Показания и единственная кнопка действия -->
-        <LinearLayout
-            android:id="@+id/bottomBlock"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="24dp"
-            android:layout_marginEnd="24dp"
-            android:layout_marginBottom="24dp"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent">
-
-            <TextView
-                android:id="@+id/tvDegrees"
-                style="@style/Text.Compass.Heading"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFeatureSettings="tnum"
-                android:gravity="center"
-                android:text="@string/degrees_placeholder" />
-
-            <TextView
-                android:id="@+id/tvDirection"
-                style="@style/Text.Compass.Body"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:text="@string/direction_loading" />
-
-            <TextView
-                android:id="@+id/tvAccuracy"
-                style="@style/Text.Compass.Caption"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:maxLines="2"
-                android:minLines="2"
-                android:text="@string/accuracy_checking" />
-
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnCalibrate"
-                style="@style/Widget.Compass.Button.Primary"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="24dp"
-                android:text="@string/action_calibrate" />
-        </LinearLayout>
-
-        <!-- Пустое состояние: на устройстве нет нужных датчиков -->
-        <LinearLayout
-            android:id="@+id/emptyState"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_marginStart="24dp"
-            android:layout_marginTop="32dp"
-            android:layout_marginEnd="24dp"
-            android:layout_marginBottom="24dp"
-            android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvLabel">
-
-            <TextView
-                style="@style/Text.Compass.Heading"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/empty_title" />
-
-            <TextView
-                style="@style/Text.Compass.Body.Muted"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/empty_message" />
-
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnRetry"
-                style="@style/Widget.Compass.Button.Primary"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="24dp"
-                android:text="@string/action_retry" />
-        </LinearLayout>
-
-        <!-- Переключает видимость рабочих элементов компаса одной строкой -->
-        <androidx.constraintlayout.widget.Group
-            android:id="@+id/compassGroup"
+        <TextView
+            android:id="@+id/tvDirection"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:constraint_referenced_ids="compass,bottomBlock" />
+            android:layout_marginTop="24dp"
+            android:fontFamily="sans-serif"
+            android:text="@string/direction_placeholder"
+            android:textColor="@color/ink"
+            android:textSize="28sp" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <!-- Модальный слой калибровки: затемнение и карточка, всё в этом же макете -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/calibrationOverlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/scrim"
-        android:clickable="true"
-        android:focusable="true"
-        android:visibility="gone">
-
-        <LinearLayout
-            android:id="@+id/calibrationCard"
-            android:layout_width="0dp"
+        <TextView
+            android:id="@+id/tvCoordinates"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="24dp"
-            android:layout_marginEnd="24dp"
-            android:background="@drawable/bg_dialog"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:padding="24dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.5"
-            app:layout_constraintWidth_max="400dp">
+            android:layout_marginTop="8dp"
+            android:fontFamily="sans-serif"
+            android:text="@string/coordinates_placeholder"
+            android:textColor="@color/gray"
+            android:textSize="14sp" />
+    </LinearLayout>
 
-            <TextView
-                android:id="@+id/tvCalibrationTitle"
-                style="@style/Text.Compass.Body.Medium"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/calibration_title" />
+    <LinearLayout
+        android:id="@+id/emptyState"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-            <TextView
-                android:id="@+id/tvCalibrationMessage"
-                style="@style/Text.Compass.Body.Muted"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/calibration_message" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif"
+            android:text="@string/empty_message"
+            android:textColor="@color/ink"
+            android:textSize="16sp" />
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnDialogDone"
-                style="@style/Widget.Compass.Button.Primary"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="24dp"
-                android:text="@string/action_done" />
-        </LinearLayout>
+        <Button
+            android:id="@+id/btnRetry"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/action_retry" />
+    </LinearLayout>
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-</merge>
+</androidx.constraintlayout.widget.ConstraintLayout>
