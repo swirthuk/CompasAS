@@ -26,19 +26,10 @@ import androidx.core.view.WindowInsetsCompat;
 
 import java.util.Locale;
 
-/**
- * Главный экран приложения «Компас».
- *
- * Берёт направление с датчика вращения (TYPE_ROTATION_VECTOR), а если его нет —
- * считает вручную по акселерометру и магнитометру. Показывает сторону света
- * и координаты (широту/долготу) с геолокации, если есть разрешение.
- */
 public class MainActivity extends AppCompatActivity implements SensorEventListener {
 
-    /** Доля, на которую показание приближается к новому значению за одно событие (сглаживание дрожания). */
     private static final float SMOOTHING = 0.18f;
 
-    /** Как часто запрашивать обновления координат. */
     private static final long LOCATION_UPDATE_INTERVAL_MS = 2000L;
 
     private SensorManager sensorManager;
@@ -119,14 +110,12 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         }
     }
 
-    /** Запрашивает датчики заново — это же делает кнопка «Проверить снова» в пустом состоянии. */
     private void findSensors() {
         rotationSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         accelerometerSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         magnetometerSensor = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
     }
 
-    /** Экран рисуется под системными панелями, поэтому добавляем их отступы как поля. */
     private void applySystemBarInsets(View screen) {
         ViewCompat.setOnApplyWindowInsetsListener(screen, (view, windowInsets) -> {
             Insets insets = windowInsets.getInsets(
@@ -154,7 +143,6 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         }
     }
 
-    /** Подключает датчики и выбирает, что показать: компас или пустое состояние. */
     private void startSensors() {
         sensorManager.unregisterListener(this);
         findSensors();
@@ -233,7 +221,6 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         // Точность датчика на экране не показываем.
     }
 
-    /** Переводит матрицу поворота в азимут: 0° — север, 90° — восток. */
     private float azimuthFromRotationMatrix() {
         SensorManager.getOrientation(rotationMatrix, orientation);
         float azimuth = (float) Math.toDegrees(orientation[0]);
